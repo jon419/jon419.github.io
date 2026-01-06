@@ -9,23 +9,28 @@
       crossorigin="anonymous"></script>
     <script>
       var getData = function() {
-        $.ajax({
-          type: "GET",
-          url: "http://localhost:9863/query",
-          dataType: "json",
-          success: function(resp) {
-            if (resp.player.isPaused == false) {
-              var track = resp.track
-              if ($("span#tracktitle").html() != track.title) {
-                $("span#tracktitle").html(track.title)
-                $("span#trackauthor").html(track.author)
-                $("img#trackcover").attr("src", track.cover)
-                slideIn()
-              }
-            }
-          }
-        });
-      };
+  $.ajax({
+    type: "GET",
+    url: "http://localhost:9863/query",
+    dataType: "json",
+    // Adding crossDomain helps jQuery handle the origin change
+    crossDomain: true, 
+    success: function(resp) {
+      if (resp.player && resp.player.isPaused === false) {
+        var track = resp.track;
+        if ($("span#tracktitle").html() !== track.title) {
+          $("span#tracktitle").html(track.title);
+          $("span#trackauthor").html(track.author);
+          $("img#trackcover").attr("src", track.cover);
+          slideIn();
+        }
+      }
+    },
+    error: function(xhr, status, error) {
+      console.log("Waiting for YTM Desktop App... (Check if app is open and Companion Server is on)");
+    }
+  });
+};
 
       var timeout
       function slideIn() {
